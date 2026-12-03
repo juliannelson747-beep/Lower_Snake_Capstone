@@ -1,0 +1,67 @@
+Replace these five scripts in New_Scripts
+ndti_core.py
+ndti_timeseries.py
+ndti_vs_fnu.py
+analyze_ndti_gradients.py
+make_maps.py
+
+Keep your current ndti_config.py and its local paths and quality settings.
+
+Run with ArcGIS Pro Python from New_Scripts
+python ndti_timeseries.py
+python analyze_ndti_gradients.py
+python ndti_vs_fnu.py LowerGranite
+python plot_ndti_results.py
+python make_maps.py
+
+Inspect output/LowerGranite/station_patch_check.png. Orange pixels define the
+fixed patch, the red cross marks the published USGS site coordinate, and the
+red circle shows the 120-meter search radius. The patch is confined to Dam
+Upper and excludes a one-cell border around non-water and infrastructure.
+This is a preliminary spatial choice. Check against your imagery before
+interpreting it. The historical coordinate and actual sensor sampling depth
+still need verification for the measurement period.
+
+Optional station settings go inside the LowerGranite station dictionary in
+ndti_config.py
+longitude=-117.4262934
+latitude=46.65932575
+patch_radius_m=120
+Choose the patch using imagery and site metadata independently of correlation.
+
+New outputs
+output/LowerGranite/station_patch_check.png
+output/LowerGranite/station_patch_mask.tif
+output/LowerGranite/forebay_patch_vs_fnu.png
+output/LowerGranite/ndti_fnu_statistics.csv
+output/matched_gradients/paired_difference_intervals.png
+output/matched_gradients/coverage_sensitivity.csv
+The existing gradient summary now also includes interval bounds and week counts.
+
+Methods
+The Forebay patch is stored as an additional CSV summary, with its own valid
+coverage and band-quality counts. The four reach summaries and ALL summaries
+retain their definitions. make_maps.py excludes this extra summary when
+counting the four reaches.
+
+Intervals resample occupied ISO calendar weeks together, with 3000 resamples
+and a fixed random seed. They are exploratory percentile bootstrap intervals.
+No interval is produced with fewer than six occupied weeks. Dependence between
+weeks, seasonal sampling bias, image error, and station-depth mismatch are
+not accounted for. These intervals do not establish causation or provide
+simultaneous confidence across all comparisons.
+The previous date-independent permutation p-value is omitted from the updated
+FNU output. Existing p-values and new weekly intervals use different assumptions.
+
+Coverage sensitivity compares 80% and 90% (or your higher configured baseline).
+It reuses the saved per-date statistics. It does not rerun cloud detection.
+SCL, DN-floor screening, and the documented August 18 exclusion remain as
+previously configured. This update does not introduce a new cloud classifier,
+calibration algorithm, discharge panel, or wider date search.
+
+Validation
+Syntax checked for all five scripts.
+Spatial figures and sensitivity tables rendered with an earlier uploaded CSV.
+Band screening and scatter generation checked using synthetic inputs.
+ArcGIS/GDAL station transformation and full raster processing need verification
+on the user's machine. The latest screened CSV has not been uploaded here.
